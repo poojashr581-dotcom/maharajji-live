@@ -1,0 +1,23 @@
+name: 24/7 Maharaj Ji Live Stream
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Install FFmpeg
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y ffmpeg
+
+    - name: Start Live Stream
+      run: |
+        VIDEO_URL="AAPKI_VIDEO_KA_DIRECT_LINK"
+        STREAM_KEY="${{ secrets.YOUTUBE_STREAM_KEY }}"
+        
+        ffmpeg -re -stream_loop -1 -i "$VIDEO_URL" -c:v libx264 -preset veryfast -b:v 3000k -maxrate 3000k -bufsize 6000k -pix_fmt yuv420p -g 50 -c:a aac -b:a 128k -ar 44100 -f flv "rtmp://a.rtmp.youtube.com/live2/$STREAM_KEY"
